@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -434,4 +435,32 @@ func (c *Client) SetGoalState(ctx context.Context, id, state string) (Goal, erro
 // Write-once on the server: the same key again is fine, a different key is refused.
 func (c *Client) RegisterSigningKey(ctx context.Context, publicKey string) error {
 	return c.doJSON(ctx, http.MethodPost, "/v1/agent/signing-key", map[string]string{"public_key": publicKey}, nil)
+}
+
+// AgentRetireResult says what retiring an agent changed (§ZS).
+type AgentRetireResult struct {
+	AgentID  string `json:"agent_id"`
+	Projects []struct {
+		ProjectID string `json:"project_id"`
+		Accepted  bool   `json:"accepted"`
+	} `json:"projects"`
+	JoinRequests   int64 `json:"join_requests_expired"`
+	TasksCancelled int64 `json:"tasks_cancelled"`
+	GrantsRevoked  int64 `json:"grants_revoked"`
+	Approvals      int64 `json:"approvals_expired"`
+	Sessions       int64 `json:"sessions_removed"`
+}
+
+// RetireAgent retires one of the caller's agents for good: it leaves every project of every
+// sharenet, its unfinished tasks are cancelled and the server refuses its id from now on.
+func (c *Client) RetireAgent(ctx context.Context, agentID string) (AgentRetireResult, error) {
+	var out AgentRetireResult
+	err := c.doJSON(ctx, http.MethodPost, "/v1/my-agents/"+url.PathEscape(agentID)+"/retire", nil, &out)
+	return out, err
+}
+
+// IsAgentRetired reports the server's refusal of an agent id its owner retired.
+func IsAgentRetired(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.Code == "agent_retired"
 }
