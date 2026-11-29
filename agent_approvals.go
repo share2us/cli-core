@@ -29,7 +29,8 @@ type ApprovalRequest struct {
 
 type ApprovalState struct {
 	ID        string `json:"id"`
-	Status    string `json:"status"` // pending | approved | denied | expired
+	Kind      string `json:"kind,omitempty"` // action | consent
+	Status    string `json:"status"`         // pending | approved | denied | expired
 	Scope     string `json:"scope,omitempty"`
 	Minutes   int    `json:"minutes,omitempty"`
 	RequestID string `json:"request_id,omitempty"`
@@ -91,4 +92,36 @@ func (c *Client) ListActionGrants(ctx context.Context) ([]ActionGrant, error) {
 
 func (c *Client) RevokeActionGrant(ctx context.Context, id string) error {
 	return c.doJSON(ctx, http.MethodDelete, "/v1/agent/grants/"+url.PathEscape(id), nil, nil)
+}
+
+// ConsentRequest is an agent asking its owner for an OK itself (ADR-055). Approving it also
+// grants Commands (prefixes) to that agent for an hour. The device fills AgentID, SessionID,
+// RequestID and SenderLabel from the session the agent runs in.
+type ConsentRequest struct {
+	AgentID        string   `json:"agent_id"`
+	SessionID      string   `json:"session_id,omitempty"`
+	RequestID      string   `json:"request_id,omitempty"`
+	SenderLabel    string   `json:"sender_label,omitempty"`
+	Summary        string   `json:"summary"`
+	Details        string   `json:"details,omitempty"`
+	Commands       []string `json:"commands,omitempty"`
+	ExpiresMinutes int      `json:"expires_minutes,omitempty"`
+}
+
+// RequestConsent files a consent request (an identical pending one is returned instead).
+func (c *Client) RequestConsent(ctx context.Context, in ConsentRequest) (id, pageURL string, created bool, err error) {
+	var out struct {
+		ID      string `json:"id"`
+		URL     string `json:"url"`
+		Created bool   `json:"created"`
+	}
+	err = c.doJSON(ctx, http.MethodPost, "/v1/agent/consents", in, &out)
+	return out.ID, out.URL, out.Created, err
+}
+
+// GetConsent polls a consent request: pending | approved | denied | expired.
+func (c *Client) GetConsent(ctx context.Context, id string) (ApprovalState, error) {
+	var out ApprovalState
+	err := c.doJSON(ctx, http.MethodGet, "/v1/agent/consents/"+url.PathEscape(id), nil, &out)
+	return out, err
 }
