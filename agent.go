@@ -32,7 +32,20 @@ type AgentSessionInfo struct {
 	DevicePublicKey string `json:"device_public_key"`
 	LANFingerprint  string `json:"lan_fingerprint"`
 	LastSeen        string `json:"last_seen"`
+	// Delivery is how the session can take a prompt now, as its daemon reports it (one of
+	// the Delivery* values; "" from an older CLI).
+	Delivery string `json:"delivery,omitempty"`
 }
+
+// Delivery states a daemon reports for each live session (§ZW item 2).
+const (
+	DeliveryLive             = "live"                // typed into the window, or a connected s2u claude
+	DeliveryBackground       = "background"          // no window open: runs at once in the background
+	DeliveryPaused           = "paused"              // the owner paused deliveries
+	DeliveryHeldNotS2UClaude = "held_not_s2u_claude" // a Claude window not started with s2u claude
+	DeliveryHeldTypingOff    = "held_typing_off"     // typing into the window is turned off
+	DeliveryHeldNoTerminal   = "held_no_terminal"    // open in a window Share2Us can't type into
+)
 
 // AgentRegisterInput registers/heartbeats one live session.
 type AgentRegisterInput struct {
@@ -50,6 +63,8 @@ type AgentRegisterInput struct {
 	// sender can find and pin this device's agent-file receiver for a direct LAN
 	// transfer. Returned in the directory as AgentSessionInfo.LANFingerprint.
 	LANFingerprint string `json:"lan_fingerprint,omitempty"`
+	// Delivery is how this session can take a prompt now (a Delivery* value).
+	Delivery string `json:"delivery,omitempty"`
 }
 
 // AgentInjectInput submits a file+prompt for a target session. SealedPrompt (and

@@ -28,6 +28,8 @@ type ProjectAgentAddress struct {
 	LastSeen        string `json:"last_seen"`
 	// Yours marks this account's own agents.
 	Yours bool `json:"yours"`
+	// Delivery is how the session can take a prompt now (a Delivery* value).
+	Delivery string `json:"delivery,omitempty"`
 }
 
 // ListProjectAgents returns the reachable member agents of a project. Only a
