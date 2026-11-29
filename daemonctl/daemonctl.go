@@ -70,7 +70,7 @@ func requestTimeout(op string) time.Duration {
 	switch op {
 	case "channel-poll", "channel-report", "channel-turn-ended", "channel-abandon-typed", "channel-guard-ready":
 		return channelCallTimeout
-	case "approval-check", "approval-status", "approval-park", "channel-denied":
+	case "approval-check", "approval-status", "approval-park", "channel-denied", "consent-request", "consent-status":
 		return approvalCallTimeout
 	default:
 		return dialTimeout

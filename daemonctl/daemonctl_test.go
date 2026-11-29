@@ -97,7 +97,7 @@ func TestQueryNoDaemon(t *testing.T) {
 }
 
 func TestApprovalOpsWaitForTheAPI(t *testing.T) {
-	for _, op := range []string{"approval-check", "approval-status", "approval-park"} {
+	for _, op := range []string{"approval-check", "approval-status", "approval-park", "consent-request", "consent-status"} {
 		if requestTimeout(op) < 10*time.Second {
 			t.Errorf("%s: %s is too short for an API round-trip", op, requestTimeout(op))
 		}
