@@ -102,12 +102,25 @@ type AgentJoinResult struct {
 	RequestID    string `json:"request_id,omitempty"`
 	ProjectName  string `json:"project_name"`
 	SharenetName string `json:"sharenet_name"`
+	// AgentName is what the agent is called in the project (the picked name, numbered when
+	// taken, or the default <Project><Tool>). Empty from servers before 2026-11-30.
+	AgentName string `json:"agent_name,omitempty"`
 }
 
 // AgentJoin redeems a join code for the agent agentID, which must be registered
 // on this device. It files a join request that a host approves in the portal.
 func (c *Client) AgentJoin(ctx context.Context, code, agentID string) (AgentJoinResult, error) {
+	return c.AgentJoinNamed(ctx, code, agentID, "")
+}
+
+// AgentJoinNamed is AgentJoin with the name the agent should go by in the project (optional;
+// at most 40 characters). Empty keeps the code's name, or the default <Project><Tool>.
+func (c *Client) AgentJoinNamed(ctx context.Context, code, agentID, name string) (AgentJoinResult, error) {
 	var out AgentJoinResult
-	err := c.doJSON(ctx, http.MethodPost, "/v1/agent/join", map[string]string{"code": code, "agent_id": agentID}, &out)
+	body := map[string]string{"code": code, "agent_id": agentID}
+	if name != "" {
+		body["name"] = name
+	}
+	err := c.doJSON(ctx, http.MethodPost, "/v1/agent/join", body, &out)
 	return out, err
 }
