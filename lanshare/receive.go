@@ -728,7 +728,22 @@ func placeFile(tmpName, outPath string, overwrite bool) error {
 		if os.IsExist(err) {
 			return fmt.Errorf("lanshare: %q already exists; re-run the receiver with --overwrite", filepath.Base(outPath))
 		}
-		return fmt.Errorf("lanshare: finalize %s: %w", outPath, err)
+		// Some filesystems refuse hard links (Android app storage: EPERM/EACCES under
+		// SELinux; FAT/exFAT; a few network mounts). Claim the name with O_EXCL instead (still
+		// no clobber), then rename the partial over the empty claim.
+		claim, cerr := os.OpenFile(outPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if cerr != nil {
+			if os.IsExist(cerr) {
+				return fmt.Errorf("lanshare: %q already exists; re-run the receiver with --overwrite", filepath.Base(outPath))
+			}
+			return fmt.Errorf("lanshare: finalize %s: %w", outPath, err)
+		}
+		_ = claim.Close()
+		if rerr := os.Rename(tmpName, outPath); rerr != nil {
+			_ = os.Remove(outPath)
+			return fmt.Errorf("lanshare: finalize %s: %w", outPath, rerr)
+		}
+		return nil
 	}
 	_ = os.Remove(tmpName)
 	return nil
