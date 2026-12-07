@@ -788,14 +788,30 @@ func TestPushResumeContinuesFromPartial(t *testing.T) {
 	size := int64(len(body))
 
 	// First attempt dies partway through, leaving a partial behind.
+	// wrote signals once the receiver has written its first chunk to the partial file,
+	// so cancel() below cannot race ahead of any write and leave a 0-byte partial.
+	wrote := make(chan struct{}, 1)
 	info, outCh, cancel := startReceiver(t, ReceiveOptions{
 		Bind: "127.0.0.1", NoPassword: true, DestDir: dir, Overwrite: true,
+		OnProgress: func(received, _ int64) {
+			if received > 0 {
+				select {
+				case wrote <- struct{}{}:
+				default:
+				}
+			}
+		},
 	})
 	addr := "127.0.0.1:" + strconv.Itoa(info.Port)
 	halting := &haltingReader{data: body}
 	if _, err := Send(context.Background(), "big.bin", size, false, halting,
 		SendOptions{Dest: addr, Resume: true}); err == nil {
 		t.Fatal("first attempt should have failed mid-stream")
+	}
+	select {
+	case <-wrote:
+	case <-time.After(5 * time.Second):
+		t.Fatal("receiver never wrote a partial chunk")
 	}
 	cancel()
 	<-outCh
