@@ -106,6 +106,11 @@ type ConsentRequest struct {
 	Details        string   `json:"details,omitempty"`
 	Commands       []string `json:"commands,omitempty"`
 	ExpiresMinutes int      `json:"expires_minutes,omitempty"`
+	// AutoApproveMode asks the owner to let this agent run any command without asking: "timed"
+	// (with AutoApproveMinutes) or "always". Applied only if the owner approves; the server words
+	// what the owner reads.
+	AutoApproveMode    string `json:"auto_approve_mode,omitempty"`
+	AutoApproveMinutes int    `json:"auto_approve_minutes,omitempty"`
 }
 
 // RequestConsent files a consent request (an identical pending one is returned instead).

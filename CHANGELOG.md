@@ -7,6 +7,10 @@ reaches users only when one of those is released.
 
 ### Added
 
+- `ConsentRequest.AutoApproveMode` / `AutoApproveMinutes`: an agent asks its owner to turn on auto-approve.
+
+### Added
+
 - `AgentInjectState.ForceRequested`: the target device sees when its owner pressed Force send on a held request.
 
 ### Fixed
