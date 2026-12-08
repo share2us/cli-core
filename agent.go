@@ -157,6 +157,9 @@ type AgentInjectState struct {
 	CreatedAt   string `json:"created_at,omitempty"`
 	DeliveredAt string `json:"delivered_at,omitempty"`
 	CompletedAt string `json:"completed_at,omitempty"`
+	// ForceRequested: the target agent's owner pressed Force send on this held request; only the
+	// target device's status read carries it (servers before 2026-12-08 omit it).
+	ForceRequested bool `json:"force_requested,omitempty"`
 }
 
 // RegisterAgentSession advertises (or heartbeats) a live session.
