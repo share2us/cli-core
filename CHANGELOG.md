@@ -5,6 +5,10 @@ reaches users only when one of those is released.
 
 ## [Unreleased]
 
+### Added
+
+- `AgentInjectState.ForceRequested`: the target device sees when its owner pressed Force send on a held request.
+
 ### Fixed
 
 - daemonctl: the owner-approval ops get a 25 s round-trip (they call the API); with the
