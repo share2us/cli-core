@@ -42,6 +42,10 @@ type DaemonConfig struct {
 	// ApprovalPolicy is one of ApprovalPolicyStrict (default) or
 	// ApprovalPolicyNotifyWait.
 	ApprovalPolicy string `json:"approval_policy,omitempty"`
+	// AutoRotateKeys lets the daemon rotate a Secure ShareNet's key by itself when a
+	// member left (ADR-051). nil = default (on). Handing the current key to waiting
+	// members is not affected by this switch.
+	AutoRotateKeys *bool `json:"auto_rotate_keys,omitempty"`
 }
 
 // DaemonSettings returns the resolved daemon settings with defaults applied, so
@@ -49,7 +53,7 @@ type DaemonConfig struct {
 // service is installed, not of these values: once running, LAN and notifications
 // default on and approvals default strict.
 func (c Config) DaemonSettings() ResolvedDaemon {
-	d := ResolvedDaemon{LANDiscoverable: true, Notify: true, ApprovalPolicy: ApprovalPolicyStrict}
+	d := ResolvedDaemon{LANDiscoverable: true, Notify: true, ApprovalPolicy: ApprovalPolicyStrict, AutoRotateKeys: true}
 	// The destination comes from the SHARED resolver, which already prefers
 	// receive.dir over the legacy daemon.dest_dir and falls back to Downloads.
 	// Resolved before the nil-Daemon return below: a config with a receive dir
@@ -65,6 +69,9 @@ func (c Config) DaemonSettings() ResolvedDaemon {
 	if c.Daemon.Notify != nil {
 		d.Notify = *c.Daemon.Notify
 	}
+	if c.Daemon.AutoRotateKeys != nil {
+		d.AutoRotateKeys = *c.Daemon.AutoRotateKeys
+	}
 	if c.Daemon.ApprovalPolicy == ApprovalPolicyNotifyWait {
 		d.ApprovalPolicy = ApprovalPolicyNotifyWait
 	}
@@ -77,6 +84,7 @@ type ResolvedDaemon struct {
 	LANDiscoverable bool
 	Notify          bool
 	ApprovalPolicy  string
+	AutoRotateKeys  bool
 }
 
 // DaemonRuntimeDir is the per-user runtime directory for the daemon's control

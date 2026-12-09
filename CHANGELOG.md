@@ -7,6 +7,8 @@ reaches users only when one of those is released.
 
 ### Added
 
+- `DaemonConfig.AutoRotateKeys` / `ResolvedDaemon.AutoRotateKeys` (`daemon.auto_rotate_keys`, default on):
+  lets the background service turn off automatic Secure ShareNet key rotation.
 - `AgentJoinNamed` / `AgentJoinResult.AgentName`: name the agent when joining a project.
 
 ### Fixed
