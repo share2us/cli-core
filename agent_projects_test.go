@@ -96,3 +96,24 @@ func TestAgentJoin(t *testing.T) {
 		t.Fatalf("body = %v", got)
 	}
 }
+
+func TestAgentJoinNamed(t *testing.T) {
+	var body map[string]string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body = nil
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewEncoder(w).Encode(map[string]any{"project_name": "Checkout", "agent_name": "Builder 2"})
+	}))
+	defer srv.Close()
+	c := NewClient(srv.URL, "s2s_devtoken")
+	res, err := c.AgentJoinNamed(context.Background(), "S2U-AAAA", "agt_x", "Builder")
+	if err != nil || res.AgentName != "Builder 2" || body["name"] != "Builder" {
+		t.Fatalf("AgentJoinNamed = %+v, %v, body %v", res, err, body)
+	}
+	if _, err := c.AgentJoinNamed(context.Background(), "S2U-AAAA", "agt_x", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := body["name"]; ok {
+		t.Fatalf("empty name must be omitted, got %v", body)
+	}
+}
