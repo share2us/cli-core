@@ -7,6 +7,15 @@ reaches users only when one of those is released.
 
 ### Added
 
+- `AgentJoinNamed` / `AgentJoinResult.AgentName`: name the agent when joining a project.
+
+### Fixed
+
+- lanshare: finalize falls back to an O_EXCL claim + rename when `os.Link` is refused (Android app
+  storage, FAT/exFAT, some network mounts); still never overwrites without `--overwrite`.
+
+### Added
+
 - `ConsentRequest.AutoApproveMode` / `AutoApproveMinutes`: an agent asks its owner to turn on auto-approve.
 
 ### Added
