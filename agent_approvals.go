@@ -29,7 +29,7 @@ type ApprovalRequest struct {
 
 type ApprovalState struct {
 	ID        string `json:"id"`
-	Kind      string `json:"kind,omitempty"` // action | consent
+	Kind      string `json:"kind,omitempty"` // action | consent | run
 	Status    string `json:"status"`         // pending | approved | denied | expired
 	Scope     string `json:"scope,omitempty"`
 	Minutes   int    `json:"minutes,omitempty"`
@@ -129,4 +129,30 @@ func (c *Client) GetConsent(ctx context.Context, id string) (ApprovalState, erro
 	var out ApprovalState
 	err := c.doJSON(ctx, http.MethodGet, "/v1/agent/consents/"+url.PathEscape(id), nil, &out)
 	return out, err
+}
+
+// RunRequest is an agent suggesting one shell command for its owner to run in the agent's own
+// session (ADR-059). Command is one line (1-500 characters, no NUL, CR or LF). The API shows
+// the owner a masked copy and keeps only its hash; the exact command stays on the device.
+// Approving it grants nothing: it is a one-time "run this".
+type RunRequest struct {
+	AgentID        string `json:"agent_id"`
+	SessionID      string `json:"session_id,omitempty"`
+	RequestID      string `json:"request_id,omitempty"`
+	SenderLabel    string `json:"sender_label,omitempty"`
+	Command        string `json:"command"`
+	Reason         string `json:"reason,omitempty"`
+	ExpiresMinutes int    `json:"expires_minutes,omitempty"`
+}
+
+// RequestRun files a run suggestion (an identical pending one is returned instead). Its status
+// is read with GetConsent.
+func (c *Client) RequestRun(ctx context.Context, in RunRequest) (id, pageURL string, created bool, err error) {
+	var out struct {
+		ID      string `json:"id"`
+		URL     string `json:"url"`
+		Created bool   `json:"created"`
+	}
+	err = c.doJSON(ctx, http.MethodPost, "/v1/agent/runs", in, &out)
+	return out.ID, out.URL, out.Created, err
 }
