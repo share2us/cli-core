@@ -7,6 +7,9 @@ reaches users only when one of those is released.
 
 ### Added
 
+- Interactive terminal for an owner-approved run (ADR-059 step 4): `TerminalKeyPair`, `TerminalSession`
+  (P-256 ECDH + HKDF + AES-GCM, strictly increasing seq per direction), `SignTerminalOffer` /
+  `VerifyTerminalOffer`, and `Client.OfferTerminal` / `PollTerminal` / `PostTerminalFrame` / `CloseTerminal`.
 - `RunRequest` / `Client.RequestRun`: an agent suggests one shell command for its owner to run (ADR-059);
   status is read with `GetConsent` (kind `run`).
 - `DaemonConfig.AutoRotateKeys` / `ResolvedDaemon.AutoRotateKeys` (`daemon.auto_rotate_keys`, default on):
