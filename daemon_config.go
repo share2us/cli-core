@@ -46,6 +46,10 @@ type DaemonConfig struct {
 	// member left (ADR-051). nil = default (on). Handing the current key to waiting
 	// members is not affected by this switch.
 	AutoRotateKeys *bool `json:"auto_rotate_keys,omitempty"`
+	// OwnerTerminal lets this machine accept an owner-opened interactive terminal for an
+	// approved Run command (ADR-059). nil = default OFF: the daemon makes no offer, derives
+	// no keys and types nothing unless the owner enabled it on this machine.
+	OwnerTerminal *bool `json:"owner_terminal,omitempty"`
 }
 
 // DaemonSettings returns the resolved daemon settings with defaults applied, so
@@ -72,6 +76,9 @@ func (c Config) DaemonSettings() ResolvedDaemon {
 	if c.Daemon.AutoRotateKeys != nil {
 		d.AutoRotateKeys = *c.Daemon.AutoRotateKeys
 	}
+	if c.Daemon.OwnerTerminal != nil {
+		d.OwnerTerminal = *c.Daemon.OwnerTerminal
+	}
 	if c.Daemon.ApprovalPolicy == ApprovalPolicyNotifyWait {
 		d.ApprovalPolicy = ApprovalPolicyNotifyWait
 	}
@@ -85,6 +92,7 @@ type ResolvedDaemon struct {
 	Notify          bool
 	ApprovalPolicy  string
 	AutoRotateKeys  bool
+	OwnerTerminal   bool // default false: opt-in per machine (ADR-059)
 }
 
 // DaemonRuntimeDir is the per-user runtime directory for the daemon's control

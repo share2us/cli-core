@@ -14,6 +14,8 @@ reaches users only when one of those is released.
   status is read with `GetConsent` (kind `run`).
 - `DaemonConfig.AutoRotateKeys` / `ResolvedDaemon.AutoRotateKeys` (`daemon.auto_rotate_keys`, default on):
   lets the background service turn off automatic Secure ShareNet key rotation.
+- `DaemonConfig.OwnerTerminal` / `ResolvedDaemon.OwnerTerminal` (`daemon.owner_terminal`, default OFF): a machine
+  accepts an owner-opened interactive terminal only after the owner turned it on there (ADR-059).
 - `AgentJoinNamed` / `AgentJoinResult.AgentName`: name the agent when joining a project.
 
 ### Fixed
