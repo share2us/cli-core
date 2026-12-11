@@ -7,6 +7,7 @@ reaches users only when one of those is released.
 
 ### Added
 
+- `ApprovalState.RunMode` (`run_mode` from the approval status; `RunModeInline` default | `RunModeTerminal`) and `EffectiveRunMode()` (anything but "terminal" is inline): how the owner chose to run an approved `run` request (ADR-059 redesign).
 - Interactive terminal for an owner-approved run (ADR-059 step 4): `TerminalKeyPair`, `TerminalSession`
   (P-256 ECDH + HKDF + AES-GCM, strictly increasing seq per direction), `SignTerminalOffer` /
   `VerifyTerminalOffer`, and `Client.OfferTerminal` / `PollTerminal` / `PostTerminalFrame` / `CloseTerminal`.

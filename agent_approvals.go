@@ -38,6 +38,24 @@ type ApprovalState struct {
 	Continued bool   `json:"continued"`
 	// Note: what the owner wrote with the decision, for the agent (may be empty).
 	Note string `json:"note,omitempty"`
+	// RunMode: for kind=run, how the owner chose to run it: "inline" (typed into
+	// the agent's window) or "terminal" (its own pane). Empty means inline.
+	RunMode string `json:"run_mode,omitempty"`
+}
+
+// Run modes for an approved run request.
+const (
+	RunModeInline   = "inline"
+	RunModeTerminal = "terminal"
+)
+
+// EffectiveRunMode normalizes RunMode: anything other than "terminal" is
+// inline (fail to the old, non-interactive behaviour).
+func (s ApprovalState) EffectiveRunMode() string {
+	if s.RunMode == RunModeTerminal {
+		return RunModeTerminal
+	}
+	return RunModeInline
 }
 
 type ActionGrant struct {
