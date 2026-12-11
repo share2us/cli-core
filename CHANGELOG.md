@@ -7,10 +7,16 @@ reaches users only when one of those is released.
 
 ### Added
 
+- `ApprovalState.RunMode` (`run_mode` from the approval status; `RunModeInline` default | `RunModeTerminal`) and `EffectiveRunMode()` (anything but "terminal" is inline): how the owner chose to run an approved `run` request (ADR-059 redesign).
+- Interactive terminal for an owner-approved run (ADR-059 step 4): `TerminalKeyPair`, `TerminalSession`
+  (P-256 ECDH + HKDF + AES-GCM, strictly increasing seq per direction), `SignTerminalOffer` /
+  `VerifyTerminalOffer`, and `Client.OfferTerminal` / `PollTerminal` / `PostTerminalFrame` / `CloseTerminal`.
 - `RunRequest` / `Client.RequestRun`: an agent suggests one shell command for its owner to run (ADR-059);
   status is read with `GetConsent` (kind `run`).
 - `DaemonConfig.AutoRotateKeys` / `ResolvedDaemon.AutoRotateKeys` (`daemon.auto_rotate_keys`, default on):
   lets the background service turn off automatic Secure ShareNet key rotation.
+- `DaemonConfig.OwnerTerminal` / `ResolvedDaemon.OwnerTerminal` (`daemon.owner_terminal`, default OFF): a machine
+  accepts an owner-opened interactive terminal only after the owner turned it on there (ADR-059).
 - `AgentJoinNamed` / `AgentJoinResult.AgentName`: name the agent when joining a project.
 
 ### Fixed
