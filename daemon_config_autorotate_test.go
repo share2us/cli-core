@@ -26,3 +26,28 @@ func TestDaemonSettingsAutoRotateKeys(t *testing.T) {
 		})
 	}
 }
+
+func TestDaemonSettingsOwnerTerminalDefaultsOffAndRoundTrips(t *testing.T) {
+	off, on := false, true
+	for name, tc := range map[string]struct {
+		cfg  Config
+		want bool
+	}{
+		"no daemon section": {Config{}, false},
+		"unset":             {Config{Daemon: &DaemonConfig{}}, false},
+		"explicit on":       {Config{Daemon: &DaemonConfig{OwnerTerminal: &on}}, true},
+		"explicit off":      {Config{Daemon: &DaemonConfig{OwnerTerminal: &off}}, false},
+	} {
+		if got := tc.cfg.DaemonSettings().OwnerTerminal; got != tc.want {
+			t.Errorf("%s: OwnerTerminal = %v, want %v", name, got, tc.want)
+		}
+	}
+	path := t.TempDir() + "/config.json"
+	if err := SaveConfigAt(path, Config{Daemon: &DaemonConfig{OwnerTerminal: &on}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := LoadConfigAt(path)
+	if err != nil || !got.DaemonSettings().OwnerTerminal {
+		t.Fatalf("round trip: %v %+v", err, got.Daemon)
+	}
+}

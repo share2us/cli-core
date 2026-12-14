@@ -1,0 +1,34 @@
+{
+  "aad": "utf8(session_id) 0x00 utf8(dir) 0x00 utf8(decimal seq)",
+  "b2d_case": {
+    "aad_hex": "30623766366331652d356432612d346633622d396131302d316332643365346635613662006232640037",
+    "ciphertext_b64": "QpeELnTU4n3f8pXbJpq0r4cCrHzX5kFt1cddbJITKuUSKkO1XLwzwBvB",
+    "nonce_hex": "000000000000000000000007",
+    "plaintext": "{\"t\":\"text\",\"s\":\"hunter2\"}",
+    "seq": 7
+  },
+  "browser_private_scalar_hex": "0122222222222222222222222222222222222222222222222222222222222222",
+  "browser_public_uncompressed_b64": "BKtNPVwwBQiJVQNbG6mW7bJMPFZfpNRwU1bRNeKQcV29Pzvpof1ONhvRxqXEJnk/4+qdPPRg1qWtCl0sgEsTaUg=",
+  "curve": "P-256",
+  "d2b_case": {
+    "aad_hex": "30623766366331652d356432612d346633622d396131302d316332643365346635613662006432620031",
+    "ciphertext_b64": "NaEaA8nTr2KkQzzQtQZhgGqrG4EGkLltJ7tMiqMEUIAzKUHYkoZhsdvOKzRP/w9dZr7ACdXUEGXiRPMcF2HQKzS/WEE2fto5j8xp4xNCfF8M/MA=",
+    "nonce_hex": "000000000000000000000001",
+    "plaintext": "{\"t\":\"screen\",\"cols\":50,\"rows\":4,\"ansi\":\"[sudo] password for me: \"}",
+    "seq": 1
+  },
+  "daemon_private_scalar_hex": "0111111111111111111111111111111111111111111111111111111111111111",
+  "daemon_public_uncompressed_b64": "BERFA7QXeGEox3kywk4ddzXLQVtSiFvol8cgDg/ZbGHI+XsgGeewycsUdmYfIuNVHQutVoB3piY06pV/HDMmrQs=",
+  "hkdf": {
+    "hash": "SHA-256",
+    "info_b2d": "s2u-terminal-v1 b2d",
+    "info_d2b": "s2u-terminal-v1 d2b",
+    "salt": "utf8(session_id)"
+  },
+  "key_b2d_hex": "ec379766066390e82c59a1a74e5b49cd60324799740672f3c7073acc5752482a",
+  "key_d2b_hex": "265c1beae81c6c073114956a083b02c4d9daa46dc0c6ea07e3db51ffdd758703",
+  "nonce": "12 bytes: 4 zero bytes then the seq as an 8 byte big-endian integer",
+  "session_id": "0b7f6c1e-5d2a-4f3b-9a10-1c2d3e4f5a6b",
+  "shared_secret_hex": "d1163ebc6cea716fe501395059f5b043f5c12dbebd39aaa2b352abbd67bd6654",
+  "signature_message": "SHA-256 over utf8('s2u-terminal-v1') 0x00 utf8(session_id) 0x00 daemon_public_uncompressed (65 bytes); Ed25519 signature by the device signing key"
+}
