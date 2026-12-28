@@ -21,6 +21,7 @@ reaches users only when one of those is released.
 
 ### Fixed
 
+- `ScanBytesForSecrets` / `ScanFileForSecrets` are safe to call from several goroutines at once: gitleaks detector setup (viper global state) is now serialised. Scans still run in parallel.
 - lanshare: finalize falls back to an O_EXCL claim + rename when `os.Link` is refused (Android app
   storage, FAT/exFAT, some network mounts); still never overwrites without `--overwrite`.
 
