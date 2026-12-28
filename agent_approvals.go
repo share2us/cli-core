@@ -90,6 +90,13 @@ func (c *Client) ConsumeApproval(ctx context.Context, id string) error {
 	return c.doJSON(ctx, http.MethodPost, "/v1/agent/approvals/"+url.PathEscape(id)+"/consume", nil, nil)
 }
 
+// CancelApproval withdraws this device's own pending request (an approval, consent or run) that its agent no longer
+// needs, so a later ask for the same action files a new request instead of joining a stale one. An error is returned
+// when it was not pending any more (409), is not this device's, or the server is older and has no such route.
+func (c *Client) CancelApproval(ctx context.Context, id string) error {
+	return c.doJSON(ctx, http.MethodPost, "/v1/agent/approvals/"+url.PathEscape(id)+"/cancel", nil, nil)
+}
+
 // ContinueApproval reopens the finished hop of a late approval (once), so the agent's next
 // result reaches the sender.
 func (c *Client) ContinueApproval(ctx context.Context, id string) (requestID string, err error) {
