@@ -11,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/zricethezav/gitleaks/v8/detect"
@@ -118,7 +119,7 @@ func finishSecretScan(content []byte, result SecretScanResult) (SecretScanResult
 		result.SkipReason = "binary content"
 		return result, nil
 	}
-	detector, err := detect.NewDetectorDefaultConfig()
+	detector, err := newSecretDetector()
 	if err != nil {
 		return SecretScanResult{}, fmt.Errorf("load gitleaks default rules: %w", err)
 	}
@@ -140,6 +141,17 @@ func finishSecretScan(content []byte, result SecretScanResult) (SecretScanResult
 	}
 	result.Findings = append(result.Findings, supplementalFindings(content)...)
 	return result, nil
+}
+
+// detectorSetupMu serialises gitleaks detector setup: NewDetectorDefaultConfig loads its rules through
+// viper's global instance (SetConfigType, ReadConfig, Unmarshal), which is not safe for concurrent use.
+// Each scan still gets its own detector, so the scans themselves run in parallel.
+var detectorSetupMu sync.Mutex
+
+func newSecretDetector() (*detect.Detector, error) {
+	detectorSetupMu.Lock()
+	defer detectorSetupMu.Unlock()
+	return detect.NewDetectorDefaultConfig()
 }
 
 // supplementalFindings covers a few high-precision credential formats the gitleaks
