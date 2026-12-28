@@ -7,6 +7,7 @@ reaches users only when one of those is released.
 
 ### Added
 
+- `Client.CancelApproval(ctx, id)`: the device withdraws its own pending approval, consent or run request that its agent no longer needs (`POST /v1/agent/approvals/{id}/cancel`).
 - `ApprovalState.RunMode` (`run_mode` from the approval status; `RunModeInline` default | `RunModeTerminal`) and `EffectiveRunMode()` (anything but "terminal" is inline): how the owner chose to run an approved `run` request (ADR-059 redesign).
 - Interactive terminal for an owner-approved run (ADR-059 step 4): `TerminalKeyPair`, `TerminalSession`
   (P-256 ECDH + HKDF + AES-GCM, strictly increasing seq per direction), `SignTerminalOffer` /
